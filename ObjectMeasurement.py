@@ -13,6 +13,10 @@ DEFAULT_BRIGHTNESS = 0
 FRAME_WIDTH = 1920
 FRAME_HEIGHT = 1080
 SCALE = 3
+WARP_PAD = 12
+PAPER_WIDTH_CM = 21.0
+PAPER_HEIGHT_CM = 29.7
+PIXELS_PER_CM = SCALE * 10.0
 ###################################
 
 
@@ -295,83 +299,22 @@ def main():
             if biggest is not None:
                 paperW, paperH = utlis.getQuadSize(biggest)
                 if paperW >= paperH:
-                    warpW, warpH = 297 * SCALE, 210 * SCALE
+                    warpW = int(PAPER_HEIGHT_CM * PIXELS_PER_CM)
+                    warpH = int(PAPER_WIDTH_CM * PIXELS_PER_CM)
                 else:
-                    warpW, warpH = 210 * SCALE, 297 * SCALE
+                    warpW = int(PAPER_WIDTH_CM * PIXELS_PER_CM)
+                    warpH = int(PAPER_HEIGHT_CM * PIXELS_PER_CM)
 
-                imgWarp = utlis.warpImg(img, biggest, warpW, warpH)
-                imgWarpWorking = utlis.prepareDetectionImage(imgWarp)
+                imgWarp = utlis.warpImg(img, biggest, warpW, warpH, pad=WARP_PAD)
                 imgContours2 = imgWarp.copy()
-                _, conts2 = utlis.getContours(
-                    imgWarpWorking,
-                    minArea=2000,
-                    filter=4,
-                    cThr=[50, 50],
-                    draw=False,
+                measuredObjects = utlis.detectMeasuredObjects(
+                    imgWarp,
+                    pixels_per_cm=PIXELS_PER_CM,
+                    minAreaCm2=0.8,
                 )
-                if len(conts2) != 0:
-                    for obj in conts2:
-                        cv2.polylines(imgContours2, [obj[2]], True, (0, 255, 0), 2)
-                        nPoints = utlis.reorder(obj[2])
-                        nW = round(
-                            (
-                                utlis.findDis(
-                                    nPoints[0][0] // SCALE,
-                                    nPoints[1][0] // SCALE,
-                                )
-                                / 10
-                            ),
-                            1,
-                        )
-                        nH = round(
-                            (
-                                utlis.findDis(
-                                    nPoints[0][0] // SCALE,
-                                    nPoints[2][0] // SCALE,
-                                )
-                                / 10
-                            ),
-                            1,
-                        )
-                        cv2.arrowedLine(
-                            imgContours2,
-                            (nPoints[0][0][0], nPoints[0][0][1]),
-                            (nPoints[1][0][0], nPoints[1][0][1]),
-                            (255, 0, 255),
-                            3,
-                            8,
-                            0,
-                            0.05,
-                        )
-                        cv2.arrowedLine(
-                            imgContours2,
-                            (nPoints[0][0][0], nPoints[0][0][1]),
-                            (nPoints[2][0][0], nPoints[2][0][1]),
-                            (255, 0, 255),
-                            3,
-                            8,
-                            0,
-                            0.05,
-                        )
-                        x, y, w, h = obj[3]
-                        cv2.putText(
-                            imgContours2,
-                            '{}cm'.format(nW),
-                            (x + 30, y - 10),
-                            cv2.FONT_HERSHEY_COMPLEX_SMALL,
-                            1.5,
-                            (255, 0, 255),
-                            2,
-                        )
-                        cv2.putText(
-                            imgContours2,
-                            '{}cm'.format(nH),
-                            (x - 70, y + h // 2),
-                            cv2.FONT_HERSHEY_COMPLEX_SMALL,
-                            1.5,
-                            (255, 0, 255),
-                            2,
-                        )
+                if len(measuredObjects) != 0:
+                    for measurement in measuredObjects:
+                        utlis.drawMeasuredObject(imgContours2, measurement)
                 cv2.imshow('A4', imgContours2)
             else:
                 cv2.putText(

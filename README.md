@@ -70,6 +70,7 @@ Notes:
 ## What the program does
 
 - `ObjectMeasurement.py` performs realtime or image-based object measurement using OpenCV (and other libraries listed in `requirements.txt`).
+- When an object is detected on the calibrated A4 sheet, the program now shows the predicted shape, measured side lengths or diameter, and area in `cm^2`.
 - The repository includes example images: `1.png`, `2.jpg`, `3.jpg`.
 
 ## Running with sample images
