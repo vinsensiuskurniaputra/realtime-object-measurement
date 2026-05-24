@@ -8,8 +8,8 @@ import cv2
 import utlis
 
 ###################################
-USE_IMAGE_INPUT = False  # False = webcam, True = use DEFAULT_IMAGE_PATH
-DEFAULT_IMAGE_PATH = '3.jpg'
+USE_IMAGE_INPUT = True  # False = webcam, True = use DEFAULT_IMAGE_PATH
+DEFAULT_IMAGE_PATH = 'image.png'
 DEFAULT_BRIGHTNESS = 0
 FRAME_WIDTH = 1920
 FRAME_HEIGHT = 1080
