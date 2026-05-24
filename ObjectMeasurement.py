@@ -8,7 +8,8 @@ import cv2
 import utlis
 
 ###################################
-DEFAULT_IMAGE_PATH = '2.jpg'
+USE_IMAGE_INPUT = False  # False = webcam, True = use DEFAULT_IMAGE_PATH
+DEFAULT_IMAGE_PATH = '3.jpg'
 DEFAULT_BRIGHTNESS = 0
 FRAME_WIDTH = 1920
 FRAME_HEIGHT = 1080
@@ -252,6 +253,9 @@ def open_camera(source, brightness):
 def main():
     args = build_arg_parser().parse_args()
     image_path = args.image or args.input_path
+    if image_path is None and USE_IMAGE_INPUT:
+        image_path = DEFAULT_IMAGE_PATH
+
     use_webcam = image_path is None
 
     cameras = []
@@ -281,7 +285,7 @@ def main():
             )
         )
     else:
-        static_image = cv2.imread(image_path or DEFAULT_IMAGE_PATH)
+        static_image = cv2.imread(image_path)
         if static_image is None:
             raise FileNotFoundError('Could not read image: {}'.format(image_path))
 
